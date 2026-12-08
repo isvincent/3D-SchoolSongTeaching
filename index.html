@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="zh-Hant-TW" data-theme="system" data-font="standard" data-device="auto" data-layout="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>楊梅高中校歌教學網</title>
+  <meta name="description" content="桃園市立楊梅高級中學校歌與〈梅岡寄情〉互動式教學網：在 3D 音樂廳聆聽男聲、女聲、合聲與演奏版，歌詞同步、讀譜與練習挑戰。">
+  <meta name="theme-color" content="#9C65B9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#2A1538" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="楊中校歌">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/hall.css">
+  <!-- Three.js（ES Module）由 CDN 載入，hall3d.js 以動態 import 取用 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">跳到主要內容</a>
+
+  <!-- 飄落梅花背景 -->
+  <canvas id="petals" aria-hidden="true"></canvas>
+
+  <div class="app-shell" id="app">
+    <!-- ===== 頁首 ===== -->
+    <header class="topbar">
+      <a class="brand" href="#home" data-nav="home">
+        <img src="assets/img/ymhs-emblem.png" alt="楊梅高中校徽" class="brand-logo" width="488" height="404">
+        <span class="brand-text">
+          <strong data-i18n="siteTitle">楊梅高中校歌教學網</strong>
+          <small data-i18n="siteSub">Yangmei Senior High School</small>
+        </span>
+      </a>
+      <nav class="mainnav" aria-label="主要導覽">
+        <a href="#hall" data-nav="hall" data-i18n="navHall">音樂廳</a>
+        <a href="#home" data-nav="home" data-i18n="navHome">首頁</a>
+        <a href="#anthem" data-nav="anthem" data-i18n="navAnthem">校歌</a>
+        <a href="#meigang" data-nav="meigang" data-i18n="navMeigang">梅岡寄情</a>
+        <a href="#challenge" data-nav="challenge" data-i18n="navChallenge">練習挑戰</a>
+      </nav>
+      <button class="icon-btn settings-btn" id="openSettings" aria-haspopup="dialog" aria-controls="settingsPanel" data-i18n-aria="settingsTitle" aria-label="顯示與操作設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+        <span class="settings-label" data-i18n="settingsShort">設定</span>
+      </button>
+    </header>
+
+    <main id="main">
+      <!-- ===== 3D 音樂廳（Three.js + Tone.js + GSAP）===== -->
+      <section class="hall" id="hall" data-section="hall" aria-label="楊中 3D 音樂廳">
+        <div class="hall-frame" id="hallFrame">
+          <div class="hall-canvas" id="hallCanvas"></div>
+
+          <div class="hall-loading" id="hallLoading">
+            <div class="hl-curtain hl-l"></div><div class="hl-curtain hl-r"></div>
+            <div class="hl-box">
+              <img src="assets/img/ymhs-emblem.png" alt="" width="488" height="404">
+              <p data-i18n="hallLoading">音樂廳開幕準備中…</p>
+              <div class="hl-bar"><i id="hallLoadBar"></i></div>
+              <small id="hallLoadMsg"></small>
+            </div>
+          </div>
+
+          <!-- 儀表板：演出監控 -->
+          <div class="hud hud-now" id="hudNow" aria-live="polite">
+            <div class="hud-head"><span class="hud-dot"></span><b data-i18n="hudNow">演出監控</b><span class="hud-time" id="hudTime">0:00 / 0:00</span></div>
+            <strong class="hud-song" id="hudSong">楊梅高中校歌</strong>
+            <span class="hud-ver" id="hudVer"></span>
+            <p class="hud-line" id="hudLine">點擊指揮或下方按鈕開始演唱</p>
+            <div class="hud-prog"><i id="hudProg"></i><span id="hudMarks"></span></div>
+          </div>
+
+          <!-- 儀表板：音量表、節拍、舞台狀態 -->
+          <div class="hud hud-gauge" id="hudGauge">
+            <canvas id="hudMeter" width="220" height="124" aria-hidden="true"></canvas>
+            <div class="hud-beats" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div class="hud-bpm"><b id="hudBpm">120</b><small>BPM</small><span id="hudKey">F</span></div>
+            <canvas id="hudSpec" width="220" height="54" aria-hidden="true"></canvas>
+            <dl class="hud-stat">
+              <div><dt data-i18n="hudLights">燈光</dt><dd id="stLights">演出</dd></div>
+              <div><dt data-i18n="hudCurtain">布幕</dt><dd id="stCurtain">關</dd></div>
+              <div><dt data-i18n="hudLift">旋轉台</dt><dd id="stLift">降下</dd></div>
+              <div><dt data-i18n="hudMetro">節拍器</dt><dd id="stMetro">關</dd></div>
+              <div><dt data-i18n="hudStamps">學習印章</dt><dd id="stStamps">0 / 6</dd></div>
+              <div><dt data-i18n="hudFps">畫面</dt><dd id="stFps">--</dd></div>
+            </dl>
+          </div>
+          <button class="hud-toggle" id="hudToggle" aria-pressed="false" aria-controls="hudGauge" title="儀表板">◔</button>
+          <button class="hall-home" data-cam="overview" data-i18n-title="camOverview" title="回到全景" aria-label="回到全景">⌂</button>
+
+          <p class="hall-hint" id="hallHint"></p>
+          <div class="hall-tip" id="hallTip" hidden></div>
+
+          <!-- 控制台 -->
+          <div class="hall-dock" id="hallDock">
+            <div class="dock-group">
+              <span class="dock-label" data-i18n="dockSongs">曲目</span>
+              <button class="dock-btn song-btn" data-song="anthem"><span class="sb-ico">▶</span><span data-i18n="navAnthem">校歌</span></button>
+              <button class="dock-btn song-btn" data-song="meigang"><span class="sb-ico">▶</span><span data-i18n="navMeigang">梅岡寄情</span></button>
+              <select class="dock-select" id="dockVer" data-i18n-aria="dockVersion" aria-label="版本"></select>
+            </div>
+            <div class="dock-group">
+              <span class="dock-label" data-i18n="dockCamera">鏡頭</span>
+              <button class="dock-btn home-btn" data-cam="overview">⌂ <span data-i18n="camOverview">回到全景</span></button>
+              <button class="dock-btn" data-cam="stage" data-i18n="camStage">舞台</button>
+              <button class="dock-btn" data-cam="choir" data-i18n="camChoir">合唱團</button>
+              <button class="dock-btn" data-cam="conductor" data-i18n="camConductor">指揮視角</button>
+              <button class="dock-btn" data-cam="piano" data-i18n="camPiano">鋼琴</button>
+              <button class="dock-btn" data-cam="console" data-i18n="camConsole">控制台</button>
+              <button class="dock-btn" data-cam="balcony" data-i18n="camBalcony">包廂</button>
+              <button class="dock-btn" id="btnTour" aria-pressed="false" data-i18n="btnTour">自動巡航</button>
+            </div>
+            <div class="dock-group">
+              <span class="dock-label" data-i18n="dockStage">舞台機關</span>
+              <button class="dock-btn" id="btnLights" data-i18n="btnLights">燈光模式</button>
+              <button class="dock-btn" id="btnCurtain" data-i18n="btnCurtain">開合布幕</button>
+              <button class="dock-btn" id="btnLift" data-i18n="btnLift">升降旋轉台</button>
+              <button class="dock-btn" id="btnMetro" aria-pressed="false" data-i18n="btnMetro">節拍器</button>
+              <button class="dock-btn" id="btnPitch" data-i18n="btnPitch">起音</button>
+              <button class="dock-btn" id="btnBlossom" data-i18n="btnBlossom">梅花雨</button>
+              <button class="dock-btn" id="btnApplause" data-i18n="btnApplause">掌聲</button>
+              <button class="dock-btn" id="btnMax" aria-pressed="false" data-i18n="btnMax">3D 全螢幕</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- ===== 首頁主視覺 ===== -->
+      <section class="hero" id="home" data-section="home">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="dot"></span><span data-i18n="heroEyebrow">桃園市立楊梅高級中學</span></p>
+          <h1 class="hero-title">
+            <span class="ht-line" data-i18n="heroTitle1">唱響梅岡</span>
+            <span class="ht-line accent" data-i18n="heroTitle2">傳承楊中</span>
+          </h1>
+          <p class="hero-lead" data-i18n="heroLead">一起聆聽、跟唱、讀譜，學會〈校歌〉與〈梅岡寄情〉。每首歌都有男聲、女聲、男女合聲版本，歌詞會跟著音樂亮起來！</p>
+          <div class="hero-steps" role="list">
+            <span role="listitem"><b>1</b><i data-i18n="step1">聆聽</i></span>
+            <span role="listitem"><b>2</b><i data-i18n="step2">跟唱</i></span>
+            <span role="listitem"><b>3</b><i data-i18n="step3">讀譜</i></span>
+            <span role="listitem"><b>4</b><i data-i18n="step4">挑戰</i></span>
+          </div>
+        </div>
+
+        <div class="hero-emblem" aria-hidden="true">
+          <div class="halo"></div>
+          <div class="orbit">
+            <span class="note n1">♪</span><span class="note n2">♫</span><span class="note n3">♩</span><span class="note n4">♬</span>
+          </div>
+          <img src="assets/img/ymhs-emblem.png" alt="" class="emblem-big" width="488" height="404">
+        </div>
+
+        <div class="song-picks">
+          <a class="pick pick-anthem" href="#anthem" data-nav="anthem">
+            <span class="pick-tag" data-i18n="pickTag1">SONG 01</span>
+            <strong data-i18n="anthemTitle">楊梅高中校歌</strong>
+            <span class="pick-meta" data-i18n="anthemMeta">史振鼎 詞・李永剛 曲｜F 大調・4/4</span>
+            <span class="pick-go" aria-hidden="true">→</span>
+          </a>
+          <a class="pick pick-meigang" href="#meigang" data-nav="meigang">
+            <span class="pick-tag" data-i18n="pickTag2">SONG 02</span>
+            <strong data-i18n="meigangTitle">梅岡寄情</strong>
+            <span class="pick-meta" data-i18n="meigangMeta">李子恆 詞曲｜C 大調・4/4</span>
+            <span class="pick-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="progress-card" aria-live="polite">
+          <h2 data-i18n="progressTitle">我的學習印章</h2>
+          <div class="stamps" id="stamps"></div>
+          <button class="text-btn" id="resetProgress" data-i18n="resetProgress">重新開始</button>
+        </div>
+      </section>
+
+      <!-- ===== 歌曲區（由 JS 產生）===== -->
+      <div id="songs"></div>
+
+      <!-- ===== 練習挑戰 ===== -->
+      <section class="section challenge" id="challenge" data-section="challenge">
+        <header class="section-head">
+          <span class="section-num">03</span>
+          <div>
+            <h2 data-i18n="challengeTitle">練習挑戰</h2>
+            <p data-i18n="challengeLead">選一首歌、選一種玩法，五題全對可以獲得「挑戰」印章！</p>
+          </div>
+        </header>
+
+        <div class="quiz-setup" id="quizSetup">
+          <fieldset class="seg">
+            <legend data-i18n="quizSong">選擇歌曲</legend>
+            <label><input type="radio" name="qsong" value="anthem" checked><span data-i18n="anthemTitle">楊梅高中校歌</span></label>
+            <label><input type="radio" name="qsong" value="meigang"><span data-i18n="meigangTitle">梅岡寄情</span></label>
+          </fieldset>
+          <fieldset class="seg">
+            <legend data-i18n="quizMode">選擇玩法</legend>
+            <label><input type="radio" name="qmode" value="fill" checked><span data-i18n="modeFill">歌詞填空</span></label>
+            <label><input type="radio" name="qmode" value="listen"><span data-i18n="modeListen">聽音猜句</span></label>
+            <label><input type="radio" name="qmode" value="order"><span data-i18n="modeOrder">下一句是？</span></label>
+          </fieldset>
+          <button class="btn btn-primary btn-lg" id="quizStart" data-i18n="quizStart">開始挑戰</button>
+        </div>
+
+        <div class="quiz-board" id="quizBoard" hidden>
+          <div class="quiz-top">
+            <div class="quiz-progress"><span id="quizBar"></span></div>
+            <span class="quiz-count" id="quizCount">1 / 5</span>
+            <span class="quiz-score">★ <b id="quizScore">0</b></span>
+          </div>
+          <p class="quiz-q" id="quizQ"></p>
+          <button class="btn btn-ghost" id="quizReplay" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span data-i18n="quizPlayClip">播放這一段</span>
+          </button>
+          <div class="quiz-options" id="quizOpts"></div>
+          <div class="quiz-feedback" id="quizFb" aria-live="assertive"></div>
+          <button class="btn btn-primary" id="quizNext" hidden data-i18n="quizNext">下一題</button>
+        </div>
+
+        <div class="quiz-result" id="quizResult" hidden>
+          <div class="result-medal" id="resultMedal"></div>
+          <h3 id="resultTitle"></h3>
+          <p id="resultText"></p>
+          <button class="btn btn-primary" id="quizAgain" data-i18n="quizAgain">再玩一次</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <img src="assets/img/ymhs-emblem.png" alt="楊梅高中校徽" width="488" height="404">
+      <div>
+        <p><strong data-i18n="siteTitle">楊梅高中校歌教學網</strong></p>
+        <p data-i18n="footer1">校歌：史振鼎 詞／李永剛 曲　｜　梅岡寄情：李子恆 詞曲（社團法人臺灣楊梅高中校友會）</p>
+        <p data-i18n="footer2">本網站供校內音樂教學與校友傳唱使用。可安裝為 App，離線也能練唱。</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===== 迷你播放列（全站） ===== -->
+  <div class="mini-player" id="miniPlayer" hidden>
+    <button class="icon-btn" id="miniToggle" aria-label="播放／暫停"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+    <div class="mini-info"><strong id="miniTitle"></strong><span id="miniLine"></span></div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- ===== ⚙️ 顯示與操作設定 ===== -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="settings" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsHeading" hidden>
+    <div class="settings-head">
+      <h2 id="settingsHeading">⚙️ <span data-i18n="settingsTitle">顯示與操作設定</span></h2>
+      <button class="icon-btn" id="closeSettings" aria-label="關閉"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="settings-body">
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">⛶</span><span data-i18n="setFullscreen">全螢幕</span></div>
+        <div class="seg-switch" data-setting="fullscreen">
+          <button data-value="on" data-i18n="on">開啟</button><button data-value="off" data-i18n="off">關閉</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">♪</span><span data-i18n="setSound">音效</span></div>
+        <div class="seg-switch" data-setting="sound">
+          <button data-value="on" data-i18n="on">開啟</button><button data-value="off" data-i18n="off">關閉</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">▭</span><span data-i18n="setDevice">裝置</span></div>
+        <div class="seg-switch" data-setting="device">
+          <button data-value="auto" data-i18n="auto">自動</button><button data-value="mobile" data-i18n="mobile">手機</button><button data-value="tablet" data-i18n="tablet">平板</button><button data-value="desktop" data-i18n="desktop">電腦</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">⇅</span><span data-i18n="setLayout">版面</span></div>
+        <div class="seg-switch" data-setting="layout">
+          <button data-value="auto" data-i18n="auto">自動</button><button data-value="portrait" data-i18n="portrait">直式</button><button data-value="landscape" data-i18n="landscape">橫式</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">文</span><span data-i18n="setLang">語言</span></div>
+        <div class="seg-switch" data-setting="lang">
+          <button data-value="zh">繁體中文</button><button data-value="en">English</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">A</span><span data-i18n="setFont">字體</span></div>
+        <div class="seg-switch" data-setting="font">
+          <button data-value="small" data-i18n="fontSmall">縮小</button><button data-value="standard" data-i18n="fontStandard">標準</button><button data-value="large" data-i18n="fontLarge">放大</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label"><span class="set-ico">◐</span><span data-i18n="setTheme">色系</span></div>
+        <div class="seg-switch" data-setting="theme">
+          <button data-value="system" data-i18n="themeSystem">跟隨系統</button><button data-value="light" data-i18n="themeLight">亮色</button><button data-value="dark" data-i18n="themeDark">暗色</button>
+        </div>
+      </div>
+    </div>
+    <div class="settings-foot">
+      <button class="btn btn-ghost" id="resetSettings" data-i18n="resetSettings">恢復預設值</button>
+      <button class="btn btn-primary" id="installBtn" hidden data-i18n="install">安裝 App</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+  <!-- 動畫（GSAP）與音訊合成（Tone.js）；載入失敗時 hall3d.js 會改用內建備援 -->
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tone@15.0.4/build/Tone.js"></script>
+  <script defer src="js/hall3d.js"></script>
+</body>
+</html>

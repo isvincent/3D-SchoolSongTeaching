@@ -1,0 +1,26 @@
+{
+  "name": "楊梅高中校歌教學網",
+  "short_name": "楊中校歌",
+  "description": "桃園市立楊梅高級中學校歌與〈梅岡寄情〉互動式教學網：3D 音樂廳、聆聽、跟唱、讀譜與練習挑戰。",
+  "lang": "zh-Hant-TW",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#FDF8FC",
+  "theme_color": "#9C65B9",
+  "categories": ["education", "music"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "校歌", "url": "./index.html#anthem", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "梅岡寄情", "url": "./index.html#meigang", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "練習挑戰", "url": "./index.html#challenge", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
